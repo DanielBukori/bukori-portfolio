@@ -72,6 +72,7 @@ const Projects = () => {
               return (
                 <button
                   key={category}
+                  type="button"
                   onClick={() => setActiveCategory(category)}
                   style={{
                     padding: "0.55rem 1.15rem",

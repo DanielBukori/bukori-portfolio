@@ -1,227 +1,264 @@
 import { motion } from "framer-motion";
-import {
-  FaGithub,
-  FaLinkedin,
-  FaArrowDown,
-  FaArrowRight,
-} from "react-icons/fa";
-import { PROFILE, CURRENTLY } from "../data/portfolio";
-import profileImg from "../assets/profile.jpg";
+import { ArrowDown, ArrowUpRight, Mail, ShieldCheck } from "lucide-react";
+
+const CURRENTLY_ITEMS = [
+  "Cybersecurity & Digital Forensics · IAA & Practical Labs",
+  "Building ShulePlusERP & TSMA Full-Stack Platforms",
+  "Developing Apex Android App (Kotlin & Jetpack Compose)",
+  "Live Routine & Daily Execution Synced via Google Sheets",
+];
 
 const Hero = () => {
   return (
     <section
-      id="about"
+      id="top"
       style={{
-        minHeight: "100vh",
-        paddingTop: "110px",
-        paddingBottom: "4rem",
         position: "relative",
         overflow: "hidden",
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "center",
+        padding: "clamp(4.5rem, 8vw, 7rem) 0 3.5rem",
+        backgroundImage:
+          "linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px)",
+        backgroundSize: "48px 48px",
       }}
     >
-      <div className="container" style={{ position: "relative" }}>
-        {/* Watermark Kubwa Nyuma ya Picha (BUKORI) */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          aria-hidden="true"
-          style={{
-            fontSize: "clamp(4.5rem, 16vw, 13rem)",
-            fontWeight: 900,
-            letterSpacing: "-0.04em",
-            lineHeight: 0.9,
-            color: "rgba(255, 255, 255, 0.07)",
-            textAlign: "center",
-            userSelect: "none",
-            pointerEvents: "none",
-          }}
-        >
-          {PROFILE.lastName}
-        </motion.div>
-
-        {/* Picha Yako Juu ya Watermark */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.6, delay: 0.15 }}
-          style={{
-            display: "flex",
-            justifyContent: "center",
-            marginTop: "clamp(-2.5rem, -5vw, -4.5rem)",
-            marginBottom: "2rem",
-            position: "relative",
-            zIndex: 2,
-          }}
-        >
-          <img
-            src={profileImg}
-            alt={`${PROFILE.firstName} ${PROFILE.lastName}`}
-            style={{
-              width: "210px",
-              height: "250px",
-              objectFit: "cover",
-              borderRadius: "16px",
-              border: "2px solid rgba(255,255,255,0.15)",
-              boxShadow: "0 25px 50px -12px rgba(0, 0, 0, 0.6)",
-            }}
-          />
-        </motion.div>
-
-        {/* Jina, Role & Tagline */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.25 }}
-          style={{ textAlign: "center", maxWidth: "760px", margin: "0 auto" }}
-        >
-          <p
-            style={{
-              fontFamily: "'JetBrains Mono', monospace",
-              fontSize: "0.85rem",
-              color: "var(--accent-secondary)",
-              textTransform: "uppercase",
-              letterSpacing: "0.12em",
-              marginBottom: "0.75rem",
-            }}
-          >
-            {PROFILE.role}
-          </p>
-
-          <h1
-            style={{
-              fontSize: "clamp(2rem, 4.5vw, 3.2rem)",
-              fontWeight: 800,
-              lineHeight: 1.15,
-              marginBottom: "1.75rem",
-              color: "var(--text-primary)",
-            }}
-          >
-            {PROFILE.tagline}
-          </h1>
-
-          {/* Action Buttons (Pill Style) */}
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              gap: "0.9rem",
-              justifyContent: "center",
-              marginBottom: "3.5rem",
-            }}
-          >
-            <a
-              href="#projects"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "0.5rem",
-                padding: "0.8rem 1.6rem",
-                borderRadius: "999px",
-                backgroundColor: "var(--accent)",
-                color: "#fff",
-                fontWeight: 600,
-                fontSize: "0.95rem",
-              }}
-            >
-              View Projects <FaArrowDown size={13} />
-            </a>
-
-            <a
-              href={PROFILE.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "0.5rem",
-                padding: "0.8rem 1.5rem",
-                borderRadius: "999px",
-                border: "1px solid rgba(255,255,255,0.2)",
-                backgroundColor: "rgba(255,255,255,0.03)",
-                fontWeight: 500,
-                fontSize: "0.95rem",
-              }}
-            >
-              <FaGithub size={16} /> GitHub
-            </a>
-
-            <a
-              href={PROFILE.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "0.5rem",
-                padding: "0.8rem 1.5rem",
-                borderRadius: "999px",
-                border: "1px solid rgba(255,255,255,0.2)",
-                backgroundColor: "rgba(255,255,255,0.03)",
-                fontWeight: 500,
-                fontSize: "0.95rem",
-              }}
-            >
-              <FaLinkedin size={16} /> LinkedIn
-            </a>
-
-            <a
-              href="#contact"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "0.5rem",
-                padding: "0.8rem 1.5rem",
-                borderRadius: "999px",
-                border: "1px solid rgba(255,255,255,0.2)",
-                backgroundColor: "rgba(255,255,255,0.03)",
-                fontWeight: 500,
-                fontSize: "0.95rem",
-              }}
-            >
-              Get in touch <FaArrowRight size={13} />
-            </a>
-          </div>
-        </motion.div>
-
-        {/* "CURRENTLY" Strip (Inayoendana na Ratiba Yako) */}
+      <div className="container" style={{ position: "relative", zIndex: 2 }}>
+        {/* Top Editorial Meta */}
         <div
           style={{
-            borderTop: "1px solid rgba(255,255,255,0.12)",
-            borderBottom: "1px solid rgba(255,255,255,0.12)",
-            padding: "1.5rem 0",
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-            gap: "1.25rem",
+            display: "flex",
+            flexWrap: "wrap",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: "0.75rem",
+            marginBottom: "2rem",
+            fontFamily: "'JetBrains Mono', monospace",
+            fontSize: "0.78rem",
+            color: "var(--text-secondary)",
           }}
         >
-          {CURRENTLY.map((item, idx) => (
-            <div key={idx}>
+          <span
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "0.45rem",
+              color: "var(--accent-secondary)",
+            }}
+          >
+            <ShieldCheck size={15} />
+            CYBERSECURITY · FULL-STACK · TANZANIA
+          </span>
+          <span>(01) EDITORIAL PROFILE · 2026</span>
+        </div>
+
+        {/* Watermark + Portrait Showcase */}
+        <div
+          style={{
+            position: "relative",
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))",
+            gap: "2.5rem",
+            alignItems: "center",
+            marginBottom: "2.5rem",
+          }}
+        >
+          {/* Oversized Background Watermark */}
+          <div
+            aria-hidden="true"
+            style={{
+              position: "absolute",
+              inset: "50% auto auto 50%",
+              transform: "translate(-50%, -50%)",
+              fontSize: "clamp(4.5rem, 18vw, 13rem)",
+              fontWeight: 900,
+              letterSpacing: "-0.05em",
+              lineHeight: 0.85,
+              color: "rgba(255, 255, 255, 0.04)",
+              userSelect: "none",
+              pointerEvents: "none",
+              whiteSpace: "nowrap",
+              zIndex: 0,
+            }}
+          >
+            BUKORI
+          </div>
+
+          {/* Left Headline & Value Proposition */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45 }}
+            style={{ position: "relative", zIndex: 2 }}
+          >
+            <h1
+              style={{
+                fontSize: "clamp(2.4rem, 5.5vw, 4.3rem)",
+                fontWeight: 900,
+                lineHeight: 1.02,
+                letterSpacing: "-0.03em",
+                marginBottom: "1.15rem",
+              }}
+            >
+              Daniel Bukori.
               <span
                 style={{
-                  fontFamily: "'JetBrains Mono', monospace",
-                  fontSize: "0.75rem",
-                  color: "var(--accent-secondary)",
-                  textTransform: "uppercase",
                   display: "block",
-                  marginBottom: "0.3rem",
+                  color: "var(--accent-secondary)",
                 }}
               >
-                0{idx + 1} / {item.label}
+                Secure Systems & Full-Stack Dev.
               </span>
-              <p
+            </h1>
+
+            <p
+              style={{
+                fontSize: "1.05rem",
+                lineHeight: 1.65,
+                color: "var(--text-secondary)",
+                maxWidth: "540px",
+                marginBottom: "1.75rem",
+              }}
+            >
+              I build resilient web, ERP, and mobile platforms while applying
+              cybersecurity, network analysis, and digital forensics principles
+              from the ground up.
+            </p>
+
+            {/* Editorial Action Buttons */}
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: "0.75rem",
+              }}
+            >
+              <a
+                href="#projects"
                 style={{
-                  fontSize: "0.9rem",
-                  color: "var(--text-secondary)",
-                  lineHeight: 1.45,
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "0.45rem",
+                  padding: "0.75rem 1.35rem",
+                  borderRadius: "999px",
+                  fontWeight: 700,
+                  fontSize: "0.88rem",
+                  backgroundColor: "var(--accent-secondary)",
+                  color: "#06130e",
+                  textDecoration: "none",
                 }}
               >
-                {item.detail}
-              </p>
+                View Projects
+                <ArrowDown size={16} />
+              </a>
+
+              <a
+                href="#contact"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "0.45rem",
+                  padding: "0.75rem 1.35rem",
+                  borderRadius: "999px",
+                  fontWeight: 600,
+                  fontSize: "0.88rem",
+                  backgroundColor: "rgba(255,255,255,0.06)",
+                  color: "var(--text-primary)",
+                  border: "1px solid rgba(255,255,255,0.14)",
+                  textDecoration: "none",
+                }}
+              >
+                <Mail size={15} />
+                Get in touch
+              </a>
+
+              <a
+                href="https://github.com/DanielBukori"
+                target="_blank"
+                rel="noreferrer"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "0.35rem",
+                  padding: "0.75rem 1.15rem",
+                  borderRadius: "999px",
+                  fontWeight: 600,
+                  fontSize: "0.88rem",
+                  backgroundColor: "transparent",
+                  color: "var(--text-secondary)",
+                  border: "1px solid rgba(255,255,255,0.1)",
+                  textDecoration: "none",
+                }}
+              >
+                GitHub
+                <ArrowUpRight size={15} />
+              </a>
+            </div>
+          </motion.div>
+
+          {/* Right Portrait Frame (/profile.jpg) */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.97 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5, delay: 0.08 }}
+            style={{
+              position: "relative",
+              zIndex: 2,
+              justifySelf: "center",
+              width: "100%",
+              maxWidth: "370px",
+            }}
+          >
+            <div
+              style={{
+                borderRadius: "20px",
+                overflow: "hidden",
+                border: "1px solid rgba(255,255,255,0.14)",
+                backgroundColor: "var(--bg-secondary)",
+                aspectRatio: "3 / 4",
+                boxShadow: "0 24px 60px rgba(0,0,0,0.45)",
+              }}
+            >
+              <img
+                src="/profile.jpg"
+                alt="Daniel Bukori"
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                  objectPosition: "center top",
+                  display: "block",
+                }}
+              />
+            </div>
+          </motion.div>
+        </div>
+
+        {/* CURRENTLY Strip (Inspired by Editorial Portfolio) */}
+        <div
+          style={{
+            borderTop: "1px solid rgba(255,255,255,0.08)",
+            borderBottom: "1px solid rgba(255,255,255,0.08)",
+            padding: "1rem 0",
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
+            gap: "0.85rem",
+          }}
+        >
+          {CURRENTLY_ITEMS.map((item, idx) => (
+            <div
+              key={idx}
+              style={{
+                fontFamily: "'JetBrains Mono', monospace",
+                fontSize: "0.78rem",
+                color: "var(--text-secondary)",
+                display: "flex",
+                alignItems: "flex-start",
+                gap: "0.5rem",
+              }}
+            >
+              <span style={{ color: "var(--accent-secondary)" }}>
+                0{idx + 1}/
+              </span>
+              <span>{item}</span>
             </div>
           ))}
         </div>
