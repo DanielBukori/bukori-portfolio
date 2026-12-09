@@ -124,6 +124,21 @@ const Projects = () => {
               }}
             >
               <div>
+                {project.imageUrl && (
+                  <img
+                    src={project.imageUrl}
+                    alt={`${project.title} screenshot`}
+                    style={{
+                      width: "100%",
+                      aspectRatio: "16 / 9",
+                      objectFit: "cover",
+                      objectPosition: "top",
+                      borderRadius: "10px",
+                      marginBottom: "1.25rem",
+                      border: "1px solid rgba(255,255,255,0.1)",
+                    }}
+                  />
+                )}
                 {/* Namba & Kategoria */}
                 <div
                   style={{
@@ -232,19 +247,21 @@ const Projects = () => {
                     fontWeight: 600,
                   }}
                 >
-                  <a
-                    href={project.githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{
-                      display: "inline-flex",
-                      alignItems: "center",
-                      gap: "0.45rem",
-                      color: "var(--text-primary)",
-                    }}
-                  >
-                    <FaGithub size={15} /> Source Code ↗
-                  </a>
+                  {project.githubUrl && (
+                    <a
+                      href={project.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: "0.45rem",
+                        color: "var(--text-primary)",
+                      }}
+                    >
+                      <FaGithub size={15} /> Source Code ↗
+                    </a>
+                  )}
 
                   {project.liveUrl && (
                     <a

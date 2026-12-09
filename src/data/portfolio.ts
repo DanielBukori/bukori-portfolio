@@ -9,8 +9,9 @@ export interface Project {
   metricLabel: string;
   summary: string;
   techStack: string[];
-  githubUrl: string;
+  githubUrl?: string;
   liveUrl?: string;
+  imageUrl?: string;
 }
 
 export interface CurrentlyItem {
@@ -30,9 +31,10 @@ export const PROFILE = {
   lastName: "BUKORI",
   role: "Cybersecurity & Digital Forensics · Full-Stack & ERP Developer",
   tagline:
-    "I build resilient web, ERP, and mobile applications while investigating network traffic, system vulnerabilities, and digital evidence.",
-  location: "Tanzania",
+    "I am a Year Two Cybersecurity student building secure digital systems, practicing digital forensics, and growing toward network security analysis.",
+  location: "Arusha, Tanzania",
   email: "danielbukori185@gmail.com",
+  phone: "+255 693 683 450",
   github: "https://github.com/DanielBukori",
   linkedin: "https://www.linkedin.com/in/daniel-bukori-1216b7398",
   instagram: "https://www.instagram.com/its_bukori",
@@ -42,7 +44,7 @@ export const CURRENTLY: CurrentlyItem[] = [
   {
     label: "Security & Forensics",
     detail:
-      "Practicing packet analysis, network defense & digital evidence investigation",
+      "Practicing packet analysis, OSINT, steganography, reverse engineering & digital evidence investigation",
   },
   {
     label: "ERP & Web Systems",
@@ -51,7 +53,7 @@ export const CURRENTLY: CurrentlyItem[] = [
   {
     label: "Mobile App",
     detail:
-      "Building Apex Android application & Tsma-app companion experiences",
+      "Building the Apex application while its launch is pending final boss review",
   },
   {
     label: "Live Routine",
@@ -76,14 +78,16 @@ export const PROJECTS: Project[] = [
   {
     id: "tsma-ecosystem",
     number: "02",
-    title: "TSMA Digital Ecosystem",
+    title: "Tanzania Sports Management Association",
     category: "Full-Stack",
     metric: "Web + Mobile",
     metricLabel: "Sports Federation Digital Platform",
     summary:
-      "Digital ecosystem for Tanzania sports management featuring member workflows, structured institutional portals, and mobile companion integration.",
+      "A digital platform for Tanzania sports management that connects sports professionals, administrators, members, and institutions for economic growth, training, conferences, and wider sports-industry collaboration.",
     techStack: ["Python", "Django", "React", "TypeScript", "Kotlin"],
     githubUrl: "https://github.com/DanielBukori/TSMA",
+    liveUrl: "https://tsma-green.vercel.app/",
+    imageUrl: "/screenshots/tsma.png",
   },
   {
     id: "iaa-marketplace",
@@ -93,7 +97,7 @@ export const PROJECTS: Project[] = [
     metric: "Next.js 15",
     metricLabel: "Direct Campus Commerce & Housing",
     summary:
-      "Student marketplace built for IAA Arusha to connect students directly for rooms, goods, food, and services without costly middlemen.",
+      "A learning-focused IAA Arusha marketplace for food, used goods, rooms, and other student or local services, designed to reduce reliance on costly middlemen.",
     techStack: [
       "Next.js 15",
       "TypeScript",
@@ -102,6 +106,8 @@ export const PROJECTS: Project[] = [
       "PostgreSQL",
     ],
     githubUrl: "https://github.com/DanielBukori/marketplace",
+    liveUrl: "https://marketplace-two-lac-10.vercel.app/",
+    imageUrl: "/screenshots/marketplace.png",
   },
   {
     id: "apex-android",
@@ -111,20 +117,19 @@ export const PROJECTS: Project[] = [
     metric: "Kotlin / UI",
     metricLabel: "Native Mobile Application",
     summary:
-      "Mobile application built in Kotlin for campus and youth engagement, structured for responsive mobile performance and clean state management.",
+      "A mobile application in final boss review before launch, built around responsive Android experiences and structured application state.",
     techStack: ["Kotlin", "Android", "TypeScript", "REST APIs"],
-    githubUrl: "https://github.com/DanielBukori/Apex",
   },
   {
     id: "cyber-forensics-labs",
     number: "05",
-    title: "Networking & Digital Forensics Labs",
+    title: "Cybersecurity Learning Labs",
     category: "Cybersecurity",
     metric: "Hands-On",
-    metricLabel: "Traffic & Artifact Investigation",
+    metricLabel: "Offensive, Defensive & Forensics Practice",
     summary:
-      "Practical cybersecurity and digital forensics work covering Wireshark packet inspection, Nmap reconnaissance, network security, and log/artifact analysis.",
-    techStack: ["Wireshark", "Nmap", "Linux", "Python"],
+      "Continuous hands-on practice through PicoCTF and TryHackMe covering OSINT, steganography, reverse engineering, network security, digital forensics, and offensive and defensive labs.",
+    techStack: ["Linux", "Wireshark", "Nmap", "PicoCTF", "TryHackMe", "Python"],
     githubUrl: "https://github.com/DanielBukori",
   },
 ];
@@ -152,6 +157,9 @@ export const SKILL_PILLARS: SkillPillar[] = [
       "Log & Artifact Inspection",
       "Network Capture Forensics",
       "Linux & Windows Environments",
+      "OSINT",
+      "Steganography",
+      "Reverse Engineering",
     ],
   },
   {

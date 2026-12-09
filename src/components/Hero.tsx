@@ -2,7 +2,8 @@ import { motion } from "framer-motion";
 import { ArrowDown, ArrowUpRight, Mail, ShieldCheck } from "lucide-react";
 
 const CURRENTLY_ITEMS = [
-  "Cybersecurity & Digital Forensics · IAA & Practical Labs",
+  "Year Two Cybersecurity at Institute of Accountancy Arusha",
+  "Cybersecurity, network security & digital forensics · Practical Labs",
   "Building ShulePlusERP & TSMA Full-Stack Platforms",
   "Developing Apex Android App (Kotlin & Jetpack Compose)",
   "Live Routine & Daily Execution Synced via Google Sheets",

@@ -1,4 +1,4 @@
-import { FaGithub, FaLinkedin, FaEnvelope } from "react-icons/fa";
+import { FaGithub, FaLinkedin, FaEnvelope, FaPhone, FaInstagram } from "react-icons/fa";
 import { PROFILE } from "../data/portfolio";
 
 const Contact = () => {
@@ -105,6 +105,36 @@ const Contact = () => {
             }}
           >
             <FaLinkedin size={16} /> LinkedIn
+          </a>
+
+          <a
+            href={`tel:${PROFILE.phone.replace(/\s/g, "")}`}
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "0.5rem",
+              padding: "0.85rem 1.5rem",
+              borderRadius: "999px",
+              border: "1px solid rgba(255,255,255,0.2)",
+            }}
+          >
+            <FaPhone size={15} /> {PROFILE.phone}
+          </a>
+
+          <a
+            href={PROFILE.instagram}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "0.5rem",
+              padding: "0.85rem 1.5rem",
+              borderRadius: "999px",
+              border: "1px solid rgba(255,255,255,0.2)",
+            }}
+          >
+            <FaInstagram size={16} /> Instagram
           </a>
         </div>
 
