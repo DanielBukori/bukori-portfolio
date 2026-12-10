@@ -84,7 +84,7 @@ export const PROJECTS: Project[] = [
     metricLabel: "Sports Federation Digital Platform",
     summary:
       "A digital platform for Tanzania sports management that connects sports professionals, administrators, members, and institutions for economic growth, training, conferences, and wider sports-industry collaboration.",
-    techStack: ["Python", "Django", "React", "TypeScript", "Kotlin"],
+    techStack: ["Python", "Django", "React", "TypeScript"],
     githubUrl: "https://github.com/DanielBukori/TSMA",
     liveUrl: "https://tsma-green.vercel.app/",
     imageUrl: "/screenshots/tsma.png",
