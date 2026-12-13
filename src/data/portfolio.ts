@@ -18,7 +18,6 @@ export interface CurrentlyItem {
   label: string;
   detail: string;
 }
-
 export interface SkillPillar {
   number: string;
   title: string;
