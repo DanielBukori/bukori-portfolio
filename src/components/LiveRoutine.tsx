@@ -32,7 +32,7 @@ interface RoutinePayload {
 }
 
 const APPS_SCRIPT_URL =
-  "https://script.google.com/macros/s/AKfycbzGLAJU1UPorO9PD043Tkma8taKU0r8fnE7wdnvevlt8W0QtflgO9ETDhxKYlf_rMpZGw/exec";
+  "https://script.google.com/macros/s/AKfycbynW9ys0dQfbTDdhIHVMQkUCo3XwFgZkcrdSohGaIiGsAz7Pb8FontwufmTFaSNT93kJQ/exec";
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
@@ -213,7 +213,11 @@ const LiveRoutine = () => {
                 border: `1px solid ${error ? "rgba(255, 77, 141, 0.25)" : "rgba(16, 185, 129, 0.25)"}`,
               }}
             >
-              {loading ? "● SYNCING..." : error ? "● NEEDS SETUP" : `● LIVE: ${data?.day}`}
+              {loading
+                ? "● SYNCING..."
+                : error
+                  ? "● NEEDS SETUP"
+                  : `● LIVE: ${data?.day}`}
             </span>
           </div>
         </div>
@@ -254,7 +258,9 @@ const LiveRoutine = () => {
                 marginBottom: "0.5rem",
               }}
             >
-              <span style={{ fontSize: "0.85rem", color: "var(--text-secondary)" }}>
+              <span
+                style={{ fontSize: "0.85rem", color: "var(--text-secondary)" }}
+              >
                 {data?.weeklySummary.label || "Mafanikio ya Wiki"}
               </span>
               <span
@@ -288,7 +294,9 @@ const LiveRoutine = () => {
               />
             </div>
 
-            <div style={{ fontSize: "0.82rem", color: "var(--text-secondary)" }}>
+            <div
+              style={{ fontSize: "0.82rem", color: "var(--text-secondary)" }}
+            >
               Kazi zilizokamilika:{" "}
               <strong>{data?.weeklySummary.completedTasks ?? 0}</strong> /{" "}
               {data?.weeklySummary.totalTasks ?? 0}
@@ -310,7 +318,13 @@ const LiveRoutine = () => {
             transition={{ delay: 0.06 }}
             style={cardStyle}
           >
-            <h3 style={{ fontSize: "1.05rem", fontWeight: 700, marginBottom: "1rem" }}>
+            <h3
+              style={{
+                fontSize: "1.05rem",
+                fontWeight: 700,
+                marginBottom: "1rem",
+              }}
+            >
               Kazi za Leo
             </h3>
             {!loading && data?.dailyTasks.length === 0 && (
@@ -318,7 +332,13 @@ const LiveRoutine = () => {
                 Hakuna kazi zilizowekwa kwa leo.
               </p>
             )}
-            <div style={{ display: "flex", flexDirection: "column", gap: "0.65rem" }}>
+            <div
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: "0.65rem",
+              }}
+            >
               {data?.dailyTasks.map((task) => (
                 <div
                   key={task.id}
@@ -337,14 +357,22 @@ const LiveRoutine = () => {
                       : "1px solid rgba(255,255,255,0.06)",
                   }}
                 >
-                  <div style={{ display: "flex", alignItems: "center", gap: "0.65rem" }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "0.65rem",
+                    }}
+                  >
                     {task.completed ? (
                       <CheckCircle2 size={17} color="var(--accent-secondary)" />
                     ) : (
                       <Clock size={17} color="var(--text-secondary)" />
                     )}
                     <div>
-                      <div style={{ fontSize: "0.9rem", fontWeight: 500 }}>{task.task}</div>
+                      <div style={{ fontSize: "0.9rem", fontWeight: 500 }}>
+                        {task.task}
+                      </div>
                       {task.project && (
                         <div
                           style={{
@@ -360,7 +388,9 @@ const LiveRoutine = () => {
                   </div>
                   <span
                     style={{
-                      color: task.completed ? "var(--accent-secondary)" : "var(--text-secondary)",
+                      color: task.completed
+                        ? "var(--accent-secondary)"
+                        : "var(--text-secondary)",
                       fontSize: "0.75rem",
                       whiteSpace: "nowrap",
                     }}
@@ -379,7 +409,13 @@ const LiveRoutine = () => {
             transition={{ delay: 0.12 }}
             style={cardStyle}
           >
-            <h3 style={{ fontSize: "1.05rem", fontWeight: 700, marginBottom: "1rem" }}>
+            <h3
+              style={{
+                fontSize: "1.05rem",
+                fontWeight: 700,
+                marginBottom: "1rem",
+              }}
+            >
               Progress ya Miradi
             </h3>
             {!loading && data?.projects.length === 0 && (
@@ -387,9 +423,14 @@ const LiveRoutine = () => {
                 Hakuna miradi iliyowekwa bado.
               </p>
             )}
-            <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+            <div
+              style={{ display: "flex", flexDirection: "column", gap: "1rem" }}
+            >
               {data?.projects.map((project) => {
-                const projectPercent = Math.min(100, Math.max(0, project.progress));
+                const projectPercent = Math.min(
+                  100,
+                  Math.max(0, project.progress),
+                );
                 return (
                   <div key={project.id}>
                     <div
@@ -442,7 +483,9 @@ const LiveRoutine = () => {
                       }}
                     >
                       <span>{project.status}</span>
-                      {project.updatedAt && <span>Updated {project.updatedAt}</span>}
+                      {project.updatedAt && (
+                        <span>Updated {project.updatedAt}</span>
+                      )}
                     </div>
                   </div>
                 );
