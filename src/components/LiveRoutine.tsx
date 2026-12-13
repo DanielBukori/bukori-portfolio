@@ -2,149 +2,135 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { CheckCircle2, Clock, RefreshCw } from "lucide-react";
 
-interface ScheduleItem {
+interface DailyWorkItem {
   id: string;
-  time: string;
-  duration: string;
-  activity: string;
-  status?: string;
-  completed?: boolean;
+  date: string;
+  task: string;
+  project: string;
+  status: string;
+  completed: boolean;
 }
 
-interface MonthlySummary {
-  label: string;
-  completedSessions: number;
-  targetSessions: number;
-  consistencyRate: string;
+interface ProjectProgress {
+  id: string;
+  name: string;
+  progress: number;
+  status: string;
+  updatedAt: string;
 }
 
 interface RoutinePayload {
   day: string;
-  completionPercent: number;
-  completedCount: number;
-  totalCount: number;
-  monthlySummary: MonthlySummary;
-  schedule: ScheduleItem[];
+  weeklySummary: {
+    label: string;
+    completedTasks: number;
+    totalTasks: number;
+    completionPercent: number;
+  };
+  dailyTasks: DailyWorkItem[];
+  projects: ProjectProgress[];
 }
-
-type FilterMode = "all" | "pending" | "completed";
 
 const APPS_SCRIPT_URL =
   "https://script.google.com/macros/s/AKfycbzGLAJU1UPorO9PD043Tkma8taKU0r8fnE7wdnvevlt8W0QtflgO9ETDhxKYlf_rMpZGw/exec";
 
-const EMPTY_DATA: RoutinePayload = {
-  day: "Loading...",
-  completionPercent: 0,
-  completedCount: 0,
-  totalCount: 0,
-  monthlySummary: {
-    label: "Mwezi Huu (Actual Logged)",
-    completedSessions: 0,
-    targetSessions: 0,
-    consistencyRate: "0%",
-  },
-  schedule: [],
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null;
+
+const isRoutinePayload = (value: unknown): value is RoutinePayload => {
+  if (!isRecord(value) || !isRecord(value.weeklySummary)) return false;
+  const summary = value.weeklySummary;
+  return (
+    typeof value.day === "string" &&
+    typeof summary.label === "string" &&
+    typeof summary.completedTasks === "number" &&
+    typeof summary.totalTasks === "number" &&
+    typeof summary.completionPercent === "number" &&
+    Array.isArray(value.dailyTasks) &&
+    value.dailyTasks.every(
+      (item) =>
+        isRecord(item) &&
+        typeof item.id === "string" &&
+        typeof item.date === "string" &&
+        typeof item.task === "string" &&
+        typeof item.project === "string" &&
+        typeof item.status === "string" &&
+        typeof item.completed === "boolean",
+    ) &&
+    Array.isArray(value.projects) &&
+    value.projects.every(
+      (item) =>
+        isRecord(item) &&
+        typeof item.id === "string" &&
+        typeof item.name === "string" &&
+        typeof item.progress === "number" &&
+        typeof item.status === "string" &&
+        typeof item.updatedAt === "string",
+    )
+  );
 };
 
-const DONE_VALUES = new Set([
-  "done",
-  "completed",
-  "complete",
-  "ndio",
-  "yes",
-  "✓",
-  "✔",
-  "true",
-]);
-
-const isCompletedStatus = (status?: string, completedFlag?: boolean) => {
-  if (typeof completedFlag === "boolean") return completedFlag;
-  if (!status) return false;
-  return DONE_VALUES.has(status.trim().toLowerCase());
+const cardStyle = {
+  backgroundColor: "var(--bg-secondary)",
+  border: "1px solid rgba(255,255,255,0.1)",
+  borderRadius: "14px",
+  padding: "1.5rem",
 };
 
 const LiveRoutine = () => {
-  const [data, setData] = useState<RoutinePayload>(EMPTY_DATA);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [isLive, setIsLive] = useState<boolean>(false);
-  const [filter, setFilter] = useState<FilterMode>("all");
-
-  const loadRoutine = () => {
-    if (!APPS_SCRIPT_URL) {
-      setLoading(false);
-      return;
-    }
-
-    setLoading(true);
-    fetch(`${APPS_SCRIPT_URL}?t=${Date.now()}`)
-      .then((res) => res.json())
-      .then((json) => {
-        if (json && Array.isArray(json.schedule)) {
-          const normalizedSchedule: ScheduleItem[] = json.schedule.map(
-            (item: Partial<ScheduleItem>, index: number) => {
-              const done = isCompletedStatus(item.status, item.completed);
-              return {
-                id: item.id || `slot-${index}`,
-                time: item.time || "Block",
-                duration: item.duration || "",
-                activity: item.activity || "Untitled Session",
-                status: item.status || (done ? "Completed" : "Pending"),
-                completed: done,
-              };
-            },
-          );
-
-          const total = normalizedSchedule.length;
-          const completed = normalizedSchedule.filter(
-            (s) => s.completed,
-          ).length;
-          const computedPercent =
-            typeof json.completionPercent === "number"
-              ? json.completionPercent
-              : total > 0
-                ? Math.round((completed / total) * 100)
-                : 0;
-
-          setData({
-            day: json.day || "Live Routine",
-            completionPercent: computedPercent,
-            completedCount:
-              typeof json.completedCount === "number"
-                ? json.completedCount
-                : completed,
-            totalCount:
-              typeof json.totalCount === "number" ? json.totalCount : total,
-            monthlySummary: json.monthlySummary || {
-              label: "Mwezi Huu (Actual Logged)",
-              completedSessions: completed,
-              targetSessions: total,
-              consistencyRate: `${computedPercent}%`,
-            },
-            schedule: normalizedSchedule,
-          });
-          setIsLive(true);
-        }
-      })
-      .catch(() => {
-        setIsLive(false);
-      })
-      .finally(() => {
-        setLoading(false);
-      });
-  };
+  const [data, setData] = useState<RoutinePayload | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [refreshToken, setRefreshToken] = useState(0);
 
   useEffect(() => {
-    loadRoutine();
-    const interval = setInterval(loadRoutine, 120000);
-    return () => clearInterval(interval);
-  }, []);
+    let active = true;
+    const loadRoutine = async () => {
+      try {
+        const response = await fetch(`${APPS_SCRIPT_URL}?t=${Date.now()}`);
+        if (!response.ok) {
+          throw new Error(`Sheet API ilijibu kwa status ${response.status}.`);
+        }
 
-  const percent = Math.min(100, Math.max(0, data.completionPercent));
-  const filteredSchedule = data.schedule.filter((slot) => {
-    if (filter === "completed") return Boolean(slot.completed);
-    if (filter === "pending") return !slot.completed;
-    return true;
-  });
+        const json: unknown = await response.json();
+        if (isRecord(json) && typeof json.message === "string") {
+          throw new Error(json.message);
+        }
+        if (!isRoutinePayload(json)) {
+          throw new Error(
+            "Apps Script bado inatumia muundo wa zamani. Sasisha Code.gs na redeploy web app.",
+          );
+        }
+
+        if (active) {
+          setData(json);
+          setError("");
+        }
+      } catch (loadError) {
+        if (active) {
+          setError(
+            loadError instanceof Error
+              ? loadError.message
+              : "Imeshindikana kusoma takwimu za kazi kutoka kwenye sheet.",
+          );
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    void loadRoutine();
+    const interval = setInterval(() => void loadRoutine(), 120000);
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
+  }, [refreshToken]);
+
+  const percent = Math.min(
+    100,
+    Math.max(0, data?.weeklySummary.completionPercent ?? 0),
+  );
 
   return (
     <section
@@ -175,7 +161,7 @@ const LiveRoutine = () => {
                 marginBottom: "0.5rem",
               }}
             >
-              (03) WEEKLY EXECUTION &amp; SHEET SYNC
+              (03) WORK PROGRESS &amp; PROJECTS
             </span>
             <h2
               style={{
@@ -184,15 +170,18 @@ const LiveRoutine = () => {
                 letterSpacing: "-0.02em",
               }}
             >
-              Routine Progress &amp; Milestones
+              Maendeleo ya Kazi &amp; Miradi
             </h2>
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: "0.6rem" }}>
             <button
               type="button"
-              onClick={loadRoutine}
-              title="Sync from Google Sheet"
+              onClick={() => {
+                setLoading(true);
+                setRefreshToken((token) => token + 1);
+              }}
+              title="Sync work progress from Google Sheet"
               style={{
                 display: "inline-flex",
                 alignItems: "center",
@@ -217,38 +206,45 @@ const LiveRoutine = () => {
                 fontSize: "0.78rem",
                 padding: "0.4rem 0.9rem",
                 borderRadius: "999px",
-                backgroundColor: "rgba(16, 185, 129, 0.12)",
-                color: "var(--accent-secondary)",
-                border: "1px solid rgba(16, 185, 129, 0.25)",
+                backgroundColor: error
+                  ? "rgba(255, 77, 141, 0.12)"
+                  : "rgba(16, 185, 129, 0.12)",
+                color: error ? "var(--accent)" : "var(--accent-secondary)",
+                border: `1px solid ${error ? "rgba(255, 77, 141, 0.25)" : "rgba(16, 185, 129, 0.25)"}`,
               }}
             >
-              {loading
-                ? "● SYNCING SHEET..."
-                : isLive
-                  ? `● LIVE SYNC: ${data.day}`
-                  : "● OFFLINE / CHECK DEPLOY"}
+              {loading ? "● SYNCING..." : error ? "● NEEDS SETUP" : `● LIVE: ${data?.day}`}
             </span>
           </div>
         </div>
+
+        {error && (
+          <div
+            role="alert"
+            style={{
+              ...cardStyle,
+              borderColor: "rgba(255, 77, 141, 0.35)",
+              color: "var(--text-secondary)",
+              marginBottom: "1.25rem",
+            }}
+          >
+            {error}
+          </div>
+        )}
 
         <div
           style={{
             display: "grid",
             gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
             gap: "1.25rem",
-            marginBottom: "2rem",
+            marginBottom: "1.25rem",
           }}
         >
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            style={{
-              backgroundColor: "var(--bg-secondary)",
-              border: "1px solid rgba(255,255,255,0.1)",
-              borderRadius: "14px",
-              padding: "1.5rem",
-            }}
+            style={cardStyle}
           >
             <div
               style={{
@@ -258,10 +254,8 @@ const LiveRoutine = () => {
                 marginBottom: "0.5rem",
               }}
             >
-              <span
-                style={{ fontSize: "0.85rem", color: "var(--text-secondary)" }}
-              >
-                Mafanikio ya Wiki (Actual)
+              <span style={{ fontSize: "0.85rem", color: "var(--text-secondary)" }}>
+                {data?.weeklySummary.label || "Mafanikio ya Wiki"}
               </span>
               <span
                 style={{
@@ -270,7 +264,7 @@ const LiveRoutine = () => {
                   color: "var(--accent-secondary)",
                 }}
               >
-                {loading && data.totalCount === 0 ? "..." : `${percent}%`}
+                {loading && !data ? "..." : `${percent}%`}
               </span>
             </div>
 
@@ -294,11 +288,87 @@ const LiveRoutine = () => {
               />
             </div>
 
-            <div
-              style={{ fontSize: "0.82rem", color: "var(--text-secondary)" }}
-            >
-              Imekamilika: <strong>{data.completedCount}</strong> kati ya{" "}
-              <strong>{data.totalCount}</strong> vipengele
+            <div style={{ fontSize: "0.82rem", color: "var(--text-secondary)" }}>
+              Kazi zilizokamilika:{" "}
+              <strong>{data?.weeklySummary.completedTasks ?? 0}</strong> /{" "}
+              {data?.weeklySummary.totalTasks ?? 0}
+            </div>
+          </motion.div>
+        </div>
+
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+            gap: "1.25rem",
+          }}
+        >
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.06 }}
+            style={cardStyle}
+          >
+            <h3 style={{ fontSize: "1.05rem", fontWeight: 700, marginBottom: "1rem" }}>
+              Kazi za Leo
+            </h3>
+            {!loading && data?.dailyTasks.length === 0 && (
+              <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem" }}>
+                Hakuna kazi zilizowekwa kwa leo.
+              </p>
+            )}
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.65rem" }}>
+              {data?.dailyTasks.map((task) => (
+                <div
+                  key={task.id}
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    gap: "0.75rem",
+                    padding: "0.8rem 0.9rem",
+                    borderRadius: "10px",
+                    backgroundColor: task.completed
+                      ? "rgba(16, 185, 129, 0.06)"
+                      : "rgba(255,255,255,0.03)",
+                    border: task.completed
+                      ? "1px solid rgba(16, 185, 129, 0.24)"
+                      : "1px solid rgba(255,255,255,0.06)",
+                  }}
+                >
+                  <div style={{ display: "flex", alignItems: "center", gap: "0.65rem" }}>
+                    {task.completed ? (
+                      <CheckCircle2 size={17} color="var(--accent-secondary)" />
+                    ) : (
+                      <Clock size={17} color="var(--text-secondary)" />
+                    )}
+                    <div>
+                      <div style={{ fontSize: "0.9rem", fontWeight: 500 }}>{task.task}</div>
+                      {task.project && (
+                        <div
+                          style={{
+                            color: "var(--text-secondary)",
+                            fontSize: "0.75rem",
+                            marginTop: "0.2rem",
+                          }}
+                        >
+                          {task.project}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  <span
+                    style={{
+                      color: task.completed ? "var(--accent-secondary)" : "var(--text-secondary)",
+                      fontSize: "0.75rem",
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {task.completed ? "Completed" : task.status}
+                  </span>
+                </div>
+              ))}
             </div>
           </motion.div>
 
@@ -306,192 +376,79 @@ const LiveRoutine = () => {
             initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ delay: 0.08 }}
-            style={{
-              backgroundColor: "var(--bg-secondary)",
-              border: "1px solid rgba(255,255,255,0.1)",
-              borderRadius: "14px",
-              padding: "1.5rem",
-            }}
+            transition={{ delay: 0.12 }}
+            style={cardStyle}
           >
-            <span
-              style={{
-                fontSize: "0.85rem",
-                color: "var(--text-secondary)",
-                display: "block",
-                marginBottom: "0.4rem",
-              }}
-            >
-              {data.monthlySummary.label}
-            </span>
-            <div
-              style={{
-                fontSize: "1.75rem",
-                fontWeight: 900,
-                color: "var(--accent)",
-                marginBottom: "0.35rem",
-              }}
-            >
-              {loading && data.totalCount === 0
-                ? "..."
-                : data.monthlySummary.consistencyRate}
-            </div>
-            <div
-              style={{ fontSize: "0.82rem", color: "var(--text-secondary)" }}
-            >
-              Vipindi vilivyokamilishwa:{" "}
-              <strong>{data.monthlySummary.completedSessions}</strong> /{" "}
-              {data.monthlySummary.targetSessions}
+            <h3 style={{ fontSize: "1.05rem", fontWeight: 700, marginBottom: "1rem" }}>
+              Progress ya Miradi
+            </h3>
+            {!loading && data?.projects.length === 0 && (
+              <p style={{ color: "var(--text-secondary)", fontSize: "0.9rem" }}>
+                Hakuna miradi iliyowekwa bado.
+              </p>
+            )}
+            <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+              {data?.projects.map((project) => {
+                const projectPercent = Math.min(100, Math.max(0, project.progress));
+                return (
+                  <div key={project.id}>
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        gap: "0.75rem",
+                        marginBottom: "0.4rem",
+                      }}
+                    >
+                      <span style={{ fontSize: "0.9rem", fontWeight: 600 }}>
+                        {project.name}
+                      </span>
+                      <span
+                        style={{
+                          color: "var(--accent)",
+                          fontFamily: "'JetBrains Mono', monospace",
+                          fontSize: "0.8rem",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        {projectPercent}%
+                      </span>
+                    </div>
+                    <div
+                      style={{
+                        height: "7px",
+                        borderRadius: "999px",
+                        backgroundColor: "rgba(255,255,255,0.08)",
+                        overflow: "hidden",
+                      }}
+                    >
+                      <div
+                        style={{
+                          width: `${projectPercent}%`,
+                          height: "100%",
+                          borderRadius: "999px",
+                          backgroundColor: "var(--accent)",
+                          transition: "width 0.35s ease",
+                        }}
+                      />
+                    </div>
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        color: "var(--text-secondary)",
+                        fontSize: "0.75rem",
+                        marginTop: "0.35rem",
+                      }}
+                    >
+                      <span>{project.status}</span>
+                      {project.updatedAt && <span>Updated {project.updatedAt}</span>}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </motion.div>
-        </div>
-
-        <div
-          style={{
-            backgroundColor: "var(--bg-secondary)",
-            border: "1px solid rgba(255,255,255,0.1)",
-            borderRadius: "16px",
-            padding: "1.75rem",
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              justifyContent: "space-between",
-              alignItems: "center",
-              gap: "0.75rem",
-              marginBottom: "1.15rem",
-            }}
-          >
-            <h3 style={{ fontSize: "1.05rem", fontWeight: 700, margin: 0 }}>
-              Ratiba &amp; Hali ya Kila Kipengele (Synced from Sheet)
-            </h3>
-
-            <div style={{ display: "flex", flexWrap: "wrap", gap: "0.4rem" }}>
-              {(["all", "pending", "completed"] as FilterMode[]).map((mode) => (
-                <button
-                  key={mode}
-                  type="button"
-                  onClick={() => setFilter(mode)}
-                  style={{
-                    fontFamily: "'JetBrains Mono', monospace",
-                    fontSize: "0.72rem",
-                    textTransform: "capitalize",
-                    padding: "0.3rem 0.7rem",
-                    borderRadius: "8px",
-                    cursor: "pointer",
-                    backgroundColor:
-                      filter === mode
-                        ? "rgba(16, 185, 129, 0.18)"
-                        : "rgba(255,255,255,0.04)",
-                    color:
-                      filter === mode
-                        ? "var(--accent-secondary)"
-                        : "var(--text-secondary)",
-                    border:
-                      filter === mode
-                        ? "1px solid rgba(16, 185, 129, 0.35)"
-                        : "1px solid rgba(255,255,255,0.08)",
-                  }}
-                >
-                  {mode}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div
-            style={{ display: "flex", flexDirection: "column", gap: "0.7rem" }}
-          >
-            {filteredSchedule.map((slot) => {
-              const done = Boolean(slot.completed);
-              return (
-                <div
-                  key={slot.id}
-                  style={{
-                    width: "100%",
-                    display: "flex",
-                    flexWrap: "wrap",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    gap: "0.75rem",
-                    padding: "0.85rem 1.1rem",
-                    borderRadius: "10px",
-                    backgroundColor: done
-                      ? "rgba(16, 185, 129, 0.06)"
-                      : "rgba(255,255,255,0.03)",
-                    border: done
-                      ? "1px solid rgba(16, 185, 129, 0.24)"
-                      : "1px solid rgba(255,255,255,0.06)",
-                  }}
-                >
-                  <div
-                    style={{
-                      display: "flex",
-                      flexWrap: "wrap",
-                      alignItems: "center",
-                      gap: "0.8rem",
-                    }}
-                  >
-                    {done ? (
-                      <CheckCircle2
-                        size={17}
-                        color="var(--accent-secondary)"
-                        style={{ flexShrink: 0 }}
-                      />
-                    ) : (
-                      <Clock
-                        size={17}
-                        color="var(--text-secondary)"
-                        style={{ flexShrink: 0 }}
-                      />
-                    )}
-
-                    <span
-                      style={{
-                        fontFamily: "'JetBrains Mono', monospace",
-                        fontSize: "0.8rem",
-                        color: "var(--accent)",
-                        fontWeight: 700,
-                      }}
-                    >
-                      {slot.time}
-                    </span>
-
-                    <span
-                      style={{
-                        fontSize: "0.92rem",
-                        fontWeight: 500,
-                        color: "var(--text-primary)",
-                      }}
-                    >
-                      {slot.activity}
-                    </span>
-                  </div>
-
-                  <span
-                    style={{
-                      fontFamily: "'JetBrains Mono', monospace",
-                      fontSize: "0.75rem",
-                      padding: "0.22rem 0.65rem",
-                      borderRadius: "999px",
-                      backgroundColor: done
-                        ? "rgba(16, 185, 129, 0.16)"
-                        : "rgba(255,255,255,0.06)",
-                      color: done
-                        ? "var(--accent-secondary)"
-                        : "var(--text-secondary)",
-                    }}
-                  >
-                    {done
-                      ? `✓ ${slot.status || "Completed"}`
-                      : slot.status || "Pending"}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
         </div>
       </div>
     </section>
