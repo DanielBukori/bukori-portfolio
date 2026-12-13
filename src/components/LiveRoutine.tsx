@@ -30,7 +30,7 @@ interface RoutinePayload {
 type FilterMode = "all" | "pending" | "completed";
 
 const APPS_SCRIPT_URL =
-  "https://script.google.com/macros/s/AKfycbwcW34UgEL_2wUEZ5hwnMiCD81tzWSIDbrCPjkJHMRWG7O9KaBKGlGlf43M2gbKidXqjQ/exec";
+  "https://script.google.com/macros/s/AKfycbzGLAJU1UPorO9PD043Tkma8taKU0r8fnE7wdnvevlt8W0QtflgO9ETDhxKYlf_rMpZGw/exec";
 
 const EMPTY_DATA: RoutinePayload = {
   day: "Loading...",
